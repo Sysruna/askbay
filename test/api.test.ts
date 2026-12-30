@@ -1,5 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
+import { testWebhookSecret } from "./webhook-secret.js";
 import { handleRequest } from "../src/index.js";
 import { createGitHubAppJwt, normalizeSearchQuery, pkcs1ToPkcs8, resetIsolateCachesForTest } from "../src/github.js";
 import type { Env } from "../src/types.js";
@@ -80,7 +81,7 @@ describe("askbay PKCS#1->PKCS#8, adaptive cache, search scrubbing & 5-stage subm
       GITHUB_APP_PRIVATE_KEY: pkcs1Pem,
       TURNSTILE_SECRET_KEY: "secret-prod-key",
       WEBHOOK_URL: "https://hooks.example.com/intake",
-      WEBHOOK_SECRET: "whsec_c3lzcnVuYS1hc2tiYXktdGVzdC1zZWNyZXQ=",
+      WEBHOOK_SECRET: testWebhookSecret("sysruna-askbay-test-secret"),
       IP_SUBMIT_LIMITER: { limit: async () => ({ success: true }) },
       COLO_GLOBAL_LIMITER: { limit: async () => ({ success: true }) },
     };

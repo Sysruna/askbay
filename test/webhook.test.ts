@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { testWebhookSecret } from "./webhook-secret.js";
 import {
   assertSafeWebhookUrl,
   dispatchIntakeWebhook,
@@ -48,7 +49,7 @@ describe("askbay Standard Webhooks 1.0 & dual-stack SSRF firewall", () => {
       return new Response("", { status: 302, headers: { location: "http://169.254.169.254/" } });
     };
     const res = await dispatchIntakeWebhook(
-      { WEBHOOK_URL: "https://hooks.example.com/intake", WEBHOOK_SECRET: "whsec_dGVzdHNlY3JldGtleQ==" },
+      { WEBHOOK_URL: "https://hooks.example.com/intake", WEBHOOK_SECRET: testWebhookSecret("testsecretkey") },
       { ref_id: "123" },
       redirectFetch
     );
@@ -56,8 +57,8 @@ describe("askbay Standard Webhooks 1.0 & dual-stack SSRF firewall", () => {
     expect(res.error).toContain("3xx");
   });
 
-  it("signs and verifies Standard Webhooks 1.0 whsec_ HMAC-SHA256 signatures", async () => {
-    const secret = "whsec_c3lzcnVuYS1hc2tiYXktdGVzdC1zZWNyZXQ=";
+  it("signs and verifies Standard Webhooks 1.0 HMAC-SHA256 signatures", async () => {
+    const secret = testWebhookSecret("sysruna-askbay-test-secret");
     const body = JSON.stringify({ event: "askbay.issue.submitted", ref_id: "abc" });
     const hdrs = await signStandardWebhook(secret, body, "msg_12345", 1798600000);
     expect(hdrs["webhook-signature"].startsWith("v1,")).toBe(true);
