@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "askbay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "GITHUB_OWNER": "",
+    "REPO_POLICY": "installed",
+    "ALLOWLIST_REPOS": "",
+    "DENYLIST_REPOS": "",
+    "TOPIC_FILTER": "",
+    "EXCLUDE_TOPIC": "",
+    "TRIAGE_REPO": "",
+    "ALLOWED_LABELS": "bug,enhancement,question,via-askbay",
+    "ENABLE_CONTACT_FIELD": "false",
+    "PRIVACY_POLICY_URL": "",
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+  },
+  "ratelimits": [
+    {
+      "name": "IP_SUBMIT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 3, "period": 60 }
+    },
+    {
+      "name": "COLO_GLOBAL_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ]
+}

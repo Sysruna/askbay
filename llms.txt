@@ -1,0 +1,13 @@
+# Sysruna/askbay
+> Zero-DB, zero-cost multi-repo GitHub issue intake portal on Cloudflare Workers + GitHub App + Turnstile + Standard Webhooks 1.0.
+
+## Endpoints
+- `GET /api/health` — Liveness & runtime metadata
+- `GET /api/config` — Public non-secret intake config (Turnstile site key, allowed labels, contact mode)
+- `GET /api/repos` — Dynamic public/open-issue repositories discovered from GitHub App installation (2-tier cache + ETag 304)
+- `GET /api/search?repo=owner/repo&q=...` — Scoped issue lookup (`repo:owner/repo is:issue`) with qualifier scrubbing
+- `POST /api/submit` — 5-stage Fail-Closed issue submission (Turnstile 3-way check, IPv6 /64 + Colo rate limits, 6-rule AI-agent sanitizer, Zero-PII default, Standard Webhooks 1.0 outbox)
+
+## Security & Architecture
+- Docs: `docs/api-spec.md`, `docs/threat-model.md`, `docs/deploy-zero-cost.md`
+- Tests: `npm test` (Vitest) & `npm run typecheck`

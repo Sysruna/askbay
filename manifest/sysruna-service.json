@@ -1,0 +1,22 @@
+{
+  "name": "askbay",
+  "service_urn": "urn:x-sysruna:service:askbay:v1",
+  "version": "0.1.0",
+  "contracts_version": "0.2.2",
+  "status": "public",
+  "layer": "interfaces",
+  "repository": "https://github.com/Sysruna/askbay",
+  "license": "Apache-2.0",
+  "summary": "Zero-DB, zero-cost multi-repo GitHub issue intake portal running on Cloudflare Workers + GitHub App + Turnstile + Standard Webhooks 1.0.",
+  "interfaces": [
+    "http",
+    "webhook"
+  ],
+  "healthPath": "/api/health",
+  "llmsPath": "/llms.txt",
+  "authModes": [
+    "turnstile",
+    "none"
+  ],
+  "homepage": "https://www.sysruna.com/oss/askbay"
+}

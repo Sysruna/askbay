@@ -1,0 +1,4 @@
+Sysruna askbay
+Copyright 2026 Sysruna Maintainers
+Licensed under the Apache License, Version 2.0.
+Zero-DB standalone Cloudflare Workers intake portal; external APIs are Cloudflare Workers/Turnstile and GitHub REST.

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AskBay — Open Issue Intake Portal</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <span class="badge">Sysruna / askbay · Zero-DB</span>
+        <h1 data-i18n="title">Open Issue Intake Portal</h1>
+        <p class="subtitle" data-i18n="subtitle">Submit bug reports or feature ideas without creating a GitHub account. Duplicate search &amp; AI-agent safety built in.</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language toggle">
+        <button type="button" data-lang="en" class="active">EN</button>
+        <button type="button" data-lang="ko">한국어</button>
+      </div>
+    </header>
+
+    <form id="intakeForm" class="card" novalidate>
+      <div class="field-row">
+        <label for="repo" data-i18n="repoLabel">Target Repository</label>
+        <select id="repo" name="repo" required>
+          <option value="" data-i18n="loadingRepos">Loading repositories...</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="category" data-i18n="catLabel">Category</label>
+        <select id="category" name="category">
+          <option value="bug" data-i18n="catBug">Bug Report</option>
+          <option value="enhancement" data-i18n="catEnhancement">Feature Request</option>
+          <option value="question" data-i18n="catQuestion">Question</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <label for="title" data-i18n="titleLabel">Issue Title (5–120 chars)</label>
+        <div class="search-row">
+          <input id="title" name="title" type="text" minlength="5" maxlength="120" required data-i18n-ph="titlePh" placeholder="Brief summary of the bug or request" />
+          <button id="checkDupBtn" type="button" class="btn-secondary" data-i18n="checkDup">Search Similar</button>
+        </div>
+        <div id="dupBox" class="dup-box hidden" aria-live="polite"></div>
+      </div>
+
+      <div class="field-row">
+        <label for="body" data-i18n="bodyLabel">Description (10–4000 chars, max 3 URLs)</label>
+        <textarea id="body" name="body" rows="7" minlength="10" maxlength="4000" required data-i18n-ph="bodyPh" placeholder="Steps to reproduce, expected behavior, and observed outcome..."></textarea>
+        <div class="meta-line"><span id="charCount">0 / 4000</span> · <span data-i18n="zeroPii">Do not include secrets, passwords, or private emails.</span></div>
+      </div>
+
+      <div id="contactBlock" class="field-row hidden">
+        <label for="contact" data-i18n="contactLabel">Private Reply Contact (never posted publicly)</label>
+        <input id="contact" name="contact" type="text" maxlength="160" placeholder="you@example.com or handle" />
+        <label class="consent">
+          <input id="privacyConsent" type="checkbox" name="privacyConsent" />
+          <span data-i18n="consentText">I agree to share this contact privately via webhook under the privacy policy.</span>
+          <a id="privacyLink" href="#" target="_blank" rel="noopener noreferrer" data-i18n="privacyLink">Privacy Policy</a>
+        </label>
+      </div>
+
+      <div class="hp-wrap" aria-hidden="true">
+        <label>Leave empty <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div id="turnstileMount" class="turnstile-wrap"></div>
+
+      <button id="submitBtn" type="submit" class="btn-primary" data-i18n="submitBtn">Submit Issue</button>
+      <div id="statusBox" class="status hidden" role="status"></div>
+    </form>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
