@@ -1,0 +1,139 @@
+# Sysruna/askbay — Full LLM Context Bundle
+
+
+# === FILE: llms.txt ===
+
+# Sysruna/askbay
+> Zero-DB, zero-cost multi-repo GitHub issue intake portal on Cloudflare Workers + GitHub App + Turnstile + Standard Webhooks 1.0.
+
+## Endpoints
+- `GET /api/health` — Liveness & runtime metadata
+- `GET /api/config` — Public non-secret intake config (Turnstile site key, allowed labels, contact mode)
+- `GET /api/repos` — Dynamic public/open-issue repositories discovered from GitHub App installation (2-tier cache + ETag 304)
+- `GET /api/search?repo=owner/repo&q=...` — Scoped issue lookup (`repo:owner/repo is:issue`) with qualifier scrubbing
+- `POST /api/submit` — 5-stage Fail-Closed issue submission (Turnstile 3-way check, IPv6 /64 + Colo rate limits, 6-rule AI-agent sanitizer, Zero-PII default, Standard Webhooks 1.0 outbox)
+
+## Security & Architecture
+- Docs: `docs/api-spec.md`, `docs/threat-model.md`, `docs/deploy-zero-cost.md`
+- Tests: `npm test` (Vitest) & `npm run typecheck`
+
+
+# === FILE: AGENTS.md ===
+
+# AGENTS.md — Sysruna/askbay
+
+Technical guide for AI agents integrating or modifying `askbay` (`v0.1.0`, Apache-2.0, `layer: interfaces`).
+
+## Discovery & HTTP Endpoints
+- `GET /api/health`
+- `GET /api/config`
+- `GET /api/repos`
+- `GET /api/search?repo=owner/name&q=...`
+- `POST /api/submit`
+- `GET /.well-known/sysruna-service.json`
+- `GET /llms.txt`
+
+## Invariants
+- Zero-DB: do NOT add KV/D1/R2 writes in hot request paths; rely on Isolate L1 cache + conditional L2 Cache API + ETag `304`.
+- Keep static `./public` served without global `cache.enabled` or `run_worker_first` so asset hits remain free on Cloudflare Workers Free tier.
+- Never bypass the 6-rule Markdown/AI-agent sanitizer (`src/sanitize.ts`) or dual-stack DoH SSRF webhook firewall (`src/webhook.ts`).
+- `ENABLE_CONTACT_FIELD` defaults to `"false"` (Zero-PII); when `"true"`, require HTTPS `WEBHOOK_URL`, `PRIVACY_POLICY_URL`, and `privacyConsent === true`.
+
+
+# === FILE: README.md ===
+
+<p align="center"><img src="assets/banner.svg" alt="Sysruna askbay banner" width="100%"></p>
+
+# Sysruna / askbay
+
+**Zero-DB · Zero-Cost · Card-Free Multi-Repo GitHub Issue Intake Portal & MSA** running on Cloudflare Workers Free + GitHub App + Turnstile + Standard Webhooks 1.0.
+
+[한국어 README (README.ko.md)](README.ko.md) · [Agent Spec (`llms.txt`)](llms.txt) · [API Spec](docs/api-spec.md) · [Threat Model](docs/threat-model.md) · [Showcase](https://www.sysruna.com/oss/askbay)
+
+## Key Capabilities
+- **Zero-DB Architecture**: No D1/KV hot-path writes; Isolate L1 `Map` cache + adaptive L2 Cache API (custom domains) + GitHub `ETag`/`If-None-Match` (`304`) conditional revalidation.
+- **Native PKCS#1 -> PKCS#8 Web Crypto**: Automatically wraps GitHub App `BEGIN RSA PRIVATE KEY` PEMs into PKCS#8 DER in `<2ms` CPU (`pkcs1ToPkcs8`) with two-stage Isolate key & installation-token caching.
+- **6-Rule Markdown & AI-Agent Sanitizer**: Neutralizes `@mentions`, `#123`/`GH-123` refs, `Fixes`/`Duplicate of` keywords, Markdown images (CamoLeak defense), HTML comments (AI coding-agent prompt injection defense), Bidi/fence breakouts, and dangerous URI schemes.
+- **Hardened Abuse Controls**: 5-stage cheap-checks-first pipeline, IPv6 `/64` rate-limit normalization, Cloudflare Turnstile 3-way validation (`success + hostname + action`), `onBlur`/explicit search scrubbing, Zero-PII default (`AskBay Ref: <uuid>`), and Standard Webhooks 1.0 with dual-stack (`A` + `AAAA`) DoH SSRF protection.
+
+## Quick Start
+```bash
+git clone https://github.com/Sysruna/askbay.git
+cd askbay
+npm install
+npm run typecheck
+npm test
+npm run setup:app -- https://askbay.example.workers.dev
+```
+
+## License
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+<!-- sysruna-ecosystem-v022 -->
+## Sysruna Agent-Native Control Plane (31 Modular Repositories)
+
+Every module in the **[Sysruna](https://github.com/Sysruna)** ecosystem is **100% standalone**, vendor-neutral, licensed under **Apache-2.0**, and shares **byte-pinned `v0.2.2` Draft 2020-12 JSON Schema contracts**, **RFC 9457 Problem Details**, and **stateless MCP `2026-07-28`**. Compose any subset independently or orchestrate **29 registered downstream services** behind [`Sysruna/ereon`](https://github.com/Sysruna/ereon) (`factscan` incubates Stage-1 inside `siftdex`).
+
+- **Identity & Secrets**: [`ufq-id`](https://github.com/Sysruna/ufq-id) · [`safedok`](https://github.com/Sysruna/safedok) · [`sigpass`](https://github.com/Sysruna/sigpass)
+- **Governance, Evaluation, Grants & Discovery**: [`rolemd`](https://github.com/Sysruna/rolemd) · [`vestmd`](https://github.com/Sysruna/vestmd) · [`agentapis`](https://github.com/Sysruna/agentapis) · [`toolskim`](https://github.com/Sysruna/toolskim) · [`gorigate`](https://github.com/Sysruna/gorigate) · [`spanproof`](https://github.com/Sysruna/spanproof) · [`seednow`](https://github.com/Sysruna/seednow) · [`factscan`](https://github.com/Sysruna/factscan)
+- **Memory, Kinship & Routing**: [`memseal`](https://github.com/Sysruna/memseal) · [`wayve`](https://github.com/Sysruna/wayve) · [`fromfive`](https://github.com/Sysruna/fromfive) · [`folkdex`](https://github.com/Sysruna/folkdex)
+- **Execution, Browser, Voice, KVM, Spatial & Alerts**: [`kaged`](https://github.com/Sysruna/kaged) · [`leowser`](https://github.com/Sysruna/leowser) · [`clearsip`](https://github.com/Sysruna/clearsip) · [`knokup`](https://github.com/Sysruna/knokup) · [`brefin`](https://github.com/Sysruna/brefin) · [`cellvane`](https://github.com/Sysruna/cellvane) · [`siftdex`](https://github.com/Sysruna/siftdex) · [`keyhelm`](https://github.com/Sysruna/keyhelm) · [`tiltmo`](https://github.com/Sysruna/tiltmo)
+- **Orchestration, Stage, Intents, Intake & Settlement**: [`ereon`](https://github.com/Sysruna/ereon) · [`syncdok`](https://github.com/Sysruna/syncdok) · [`relaypad`](https://github.com/Sysruna/relaypad) · [`vroker`](https://github.com/Sysruna/vroker) · [`mimeroom`](https://github.com/Sysruna/mimeroom) · [`podtap`](https://github.com/Sysruna/podtap) · [`askbay`](https://github.com/Sysruna/askbay)
+
+Indexes: [Portal (`www.sysruna.com/oss`)](https://www.sysruna.com/oss) · [Org Profile](https://github.com/Sysruna) · [OSS Benchmarks](https://github.com/Sysruna/.github/blob/main/docs/OSS_BENCHMARKS.md) · [`llms.txt`](https://www.sysruna.com/llms.txt) · [`llms-full.txt`](https://www.sysruna.com/llms-full.txt)
+<!-- /sysruna-ecosystem-v022 -->
+
+
+# === FILE: manifest/sysruna-service.json ===
+
+{
+  "name": "askbay",
+  "service_urn": "urn:x-sysruna:service:askbay:v1",
+  "version": "0.1.0",
+  "contracts_version": "0.2.2",
+  "status": "public",
+  "layer": "interfaces",
+  "repository": "https://github.com/Sysruna/askbay",
+  "license": "Apache-2.0",
+  "summary": "Zero-DB, zero-cost multi-repo GitHub issue intake portal running on Cloudflare Workers + GitHub App + Turnstile + Standard Webhooks 1.0.",
+  "interfaces": [
+    "http",
+    "webhook"
+  ],
+  "healthPath": "/api/health",
+  "llmsPath": "/llms.txt",
+  "authModes": [
+    "turnstile",
+    "none"
+  ],
+  "homepage": "https://www.sysruna.com/oss/askbay"
+}
+
+
+# === FILE: docs/api-spec.md ===
+
+# AskBay HTTP API Specification
+
+- `GET /api/health` — Returns `{ status, service, version, zeroDb, contactEnabled, timestamp }`.
+- `GET /api/config` — Public non-secret intake configuration for the static SPA (`turnstileSiteKey`, `allowedLabels`, `contactEnabled`, `privacyPolicyUrl`, `triageMode`).
+- `GET /api/repos` — Returns dynamically filtered open public repositories (`private=false`, `archived=false`, `has_issues=true`). Uses Isolate L1 Map + conditional L2 Cloudflare Cache API + GitHub `ETag`/`If-None-Match` (`304`). Emits `x-askbay-cache: HIT | MISS | MEM`.
+- `GET /api/search?repo=owner/name&q=query` — Scrubs search qualifiers (`repo:`, `org:`, `user:`, `is:`, `author:`), normalizes stopwords/order, enforces `repo:{owner}/{repo} is:issue`, and caches per normalized query for 60s.
+- `POST /api/submit` — 5-stage Fail-Closed intake handler:
+  1. Same-origin check, JSON `<=16KB`, honeypot, `elapsedMs >= 2000`, lengths, max 3 URLs, Zero-PII contact gate, 6-rule sanitization.
+  2. Native Cloudflare rate limits: IPv4 `/32` & IPv6 `/64` (`3 req/60s`) + Colo global safety valve (`30 req/60s`).
+  3. Repo membership validation against filtered cache.
+  4. Cloudflare Turnstile `/siteverify` 3-way validation (`success + hostname + action`).
+  5. GitHub Issue creation (`TRIAGE_REPO` or target repo) + async `Standard Webhooks 1.0` delivery via `ctx.waitUntil()`.
+
+
+# === FILE: docs/deploy-zero-cost.md ===
+
+# Zero-Cost Deployment on Cloudflare Workers Free
+
+1. Keep `wrangler.jsonc` clean: `assets.directory = "./public"`, **no** `cache.enabled = true`, and **no** `run_worker_first = true` so static assets never consume your 100,000 req/day Worker quota.
+2. Run `npm run setup:app -- https://your-portal.workers.dev` to register a minimal-permission GitHub App (`issues: write`, `metadata: read`).
+3. Set secrets via `wrangler secret put`:
+   - `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` (PKCS#1 or PKCS#8 accepted directly!)
+   - `TURNSTILE_SECRET_KEY` (paired with public `TURNSTILE_SITE_KEY` in `wrangler.jsonc`)
+   - Optional: `WEBHOOK_URL`, `WEBHOOK_SECRET` (`whsec_...`)
+4. Deploy with `npx wrangler deploy`.
